@@ -1,21 +1,46 @@
-const fakultasModel = require('../models/fakultasModel');
+const Fakultas = require('../models/fakultasModel');
+const Prodi = require('../models/prodiModel');
 const { errorHttp } = require('../middlewares/errorHandler');
 
-exports.getAll = (req, res) => {
-  res.json(fakultasModel.getAll());
+// Hanya field ini yang boleh diisi dari body
+function ambilData(body) {
+  const { nama } = body;
+  return { nama };
+}
+
+exports.getAll = async (req, res) => {
+  res.json(await Fakultas.find().sort({ nama: 1 }));
 };
 
-exports.getById = (req, res, next) => {
-  const id = parseInt(req.params.id);
-  const data = fakultasModel.getById(id);
-  if (!data) return next(errorHttp(404, 'Fakultas tidak ditemukan'));
+exports.getById = async (req, res) => {
+  const data = await Fakultas.findById(req.params.id);
+  if (!data) throw errorHttp(404, 'Fakultas tidak ditemukan');
   res.json(data);
 };
 
-exports.create = (req, res, next) => {
-  const { nama } = req.body;
-  if (!nama) return next(errorHttp(400, 'nama wajib diisi'));
+exports.create = async (req, res) => {
+  const data = await Fakultas.create(ambilData(req.body));
+  res.status(201).json(data);
+};
 
-  const baru = fakultasModel.create({ nama });
-  res.status(201).json(baru);
+exports.update = async (req, res) => {
+  const data = await Fakultas.findByIdAndUpdate(
+    req.params.id,
+    ambilData(req.body),
+    { returnDocument: 'after', runValidators: true }
+  );
+  if (!data) throw errorHttp(404, 'Fakultas tidak ditemukan');
+  res.json(data);
+};
+
+exports.remove = async (req, res) => {
+  const fakultas = await Fakultas.findById(req.params.id);
+  if (!fakultas) throw errorHttp(404, 'Fakultas tidak ditemukan');
+
+  // Fakultas yang masih memiliki prodi tidak boleh dihapus
+  const jmlProdi = await Prodi.countDocuments({ fakultasId: fakultas._id });
+  if (jmlProdi) throw errorHttp(409, `Fakultas masih memiliki ${jmlProdi} prodi`);
+
+  await fakultas.deleteOne();
+  res.status(204).send();
 };

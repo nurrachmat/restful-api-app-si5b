@@ -1,22 +1,10 @@
-let dosen = [
-  { id: 1, nama: 'Ahmad, M.Kom.', nip: '111111', prodiId: 1 },
-  { id: 2, nama: 'Budi, M.Kom.', nip: '222222', prodiId: 1 },
-];
-let nextId = 3;
+const mongoose = require('mongoose');
 
-function getAll(prodiId) {
-  if (prodiId) return dosen.filter((p) => p.prodiId === prodiId);
-  return dosen;
-}
+const dosenSchema = new mongoose.Schema({
+  nama: { type: String, required: [true, 'nama wajib diisi'], trim: true },
+  nip: { type: String, required: [true, 'nip wajib diisi'], unique: true, trim: true },
+  prodiId: { type: mongoose.Schema.Types.ObjectId, ref: 'Prodi', required: [true, 'prodiId wajib diisi'] },
+  createdAt: { type: Date, default: Date.now },
+});
 
-function getById(id) {
-  return dosen.find((p) => p.id === id);
-}
-
-function create(data) {
-  const baru = { id: nextId++, ...data };
-  dosen.push(baru);
-  return baru;
-}
-
-module.exports = { getAll, getById, create };
+module.exports = mongoose.model('Dosen', dosenSchema);

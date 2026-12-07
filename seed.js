@@ -1,9 +1,11 @@
 // seed.js
-// Mengisi basis data dengan 3 prodi dan 25 mahasiswa. Aman dijalankan berulang:
+// Mengisi basis data dengan 2 fakultas, 3 prodi, 3 dosen, dan 25 mahasiswa. Aman dijalankan berulang:
 // data lama dihapus dulu.
 require('dotenv').config({ quiet: true });
 const mongoose = require('mongoose');
+const Fakultas = require('./models/fakultasModel');
 const Prodi = require('./models/prodiModel');
+const Dosen = require('./models/dosenModel');
 const Mahasiswa = require('./models/mahasiswaModel');
 
 const NAMA = ['Andi', 'Budi', 'Citra', 'Dewi', 'Eko', 'Fitri', 'Gita', 'Hadi', 'Indra', 'Joko',
@@ -14,12 +16,25 @@ const KOTA = ['Palembang', 'Indralaya', 'Prabumulih', 'Lubuklinggau'];
 async function main() {
   await mongoose.connect(process.env.DB_URI);
   await Mahasiswa.deleteMany({});
+  await Dosen.deleteMany({});
   await Prodi.deleteMany({});
+  await Fakultas.deleteMany({});
+
+  const [fikr, feb] = await Fakultas.insertMany([
+    { nama: 'Fakultas Ilmu Komputer dan Rekayasa' },
+    { nama: 'Fakultas Ekonomi dan Bisnis' },
+  ]);
 
   const prodi = await Prodi.insertMany([
-    { kode: 'SI', nama: 'Sistem Informasi' },
-    { kode: 'TI', nama: 'Teknik Informatika' },
-    { kode: 'MI', nama: 'Manajemen Informatika' },
+    { kode: 'SI', nama: 'Sistem Informasi', fakultasId: fikr._id },
+    { kode: 'TI', nama: 'Teknik Informatika', fakultasId: fikr._id },
+    { kode: 'MI', nama: 'Manajemen Informatika', fakultasId: feb._id },
+  ]);
+
+  const dosen = await Dosen.insertMany([
+    { nama: 'Ahmad, M.Kom.', nip: '111111', prodiId: prodi[0]._id },
+    { nama: 'Budi, M.Kom.', nip: '222222', prodiId: prodi[1]._id },
+    { nama: 'Citra, M.M.', nip: '333333', prodiId: prodi[2]._id },
   ]);
 
   const mahasiswa = NAMA.map((nama, i) => ({
@@ -30,7 +45,7 @@ async function main() {
   }));
   await Mahasiswa.insertMany(mahasiswa);
 
-  console.log(`Seed selesai: ${prodi.length} prodi, ${mahasiswa.length} mahasiswa`);
+  console.log(`Seed selesai: 2 fakultas, ${prodi.length} prodi, ${dosen.length} dosen, ${mahasiswa.length} mahasiswa`);
   await mongoose.disconnect();
 }
 

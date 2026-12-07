@@ -14,13 +14,25 @@ function angkaAman(nilai, bawaan, min, maks) {
   return Math.min(Math.max(n, min), maks);
 }
 
-exports.create = async (req, res) => {
-  try {
-    const mahasiswa = await Mahasiswa.create(req.body);
-    res.status(201).json(mahasiswa);
-  } catch (err) {
-    res.status(400).json({ message: err.message });
+// Hanya field ini yang boleh diisi dari body
+function ambilData(body) {
+  const { nama, nim, alamat, prodiId } = body;
+  return { nama, nim, alamat, prodiId };
+}
+
+// Memastikan prodiId (bila diisi) merujuk ke prodi yang ada
+async function cekProdi(prodiId) {
+  if (prodiId === undefined || prodiId === null) return;
+  if (!(await Prodi.exists({ _id: prodiId }))) {
+    throw errorHttp(400, 'prodiId tidak ditemukan');
   }
+}
+
+exports.create = async (req, res) => {
+  const body = ambilData(req.body);
+  await cekProdi(body.prodiId);
+  const mahasiswa = await Mahasiswa.create(body);
+  res.status(201).json(mahasiswa);
 };
 
 exports.getAll = async (req, res) => {

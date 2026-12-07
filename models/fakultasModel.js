@@ -1,21 +1,8 @@
-let fakultas = [
-  { id: 1, nama: 'Fakultas Ilmu Komputer dan Rekayasa' },
-  { id: 2, nama: 'Fakultas Ekonomi dan Bisnis' },
-];
-let nextId = 3;
+const mongoose = require('mongoose');
 
-function getAll() {
-  return fakultas;
-}
+const fakultasSchema = new mongoose.Schema({
+  nama: { type: String, required: [true, 'nama wajib diisi'], unique: true, trim: true },
+  createdAt: { type: Date, default: Date.now },
+});
 
-function getById(id) {
-  return fakultas.find((f) => f.id === id);
-}
-
-function create(data) {
-  const baru = { id: nextId++, ...data };
-  fakultas.push(baru);
-  return baru;
-}
-
-module.exports = { getAll, getById, create };
+module.exports = mongoose.model('Fakultas', fakultasSchema, 'fakultas');
